@@ -19,8 +19,14 @@ type Puff = {
   char: string
 }
 
+type Milestone = {
+  id: number
+  count: number
+}
+
 const TRAIN_EMOJIS = ['🚂', '🚃', '🚅', '🚋', '🚄']
 const PUFF_CHARS = ['·', '°', '・', '∘']
+const SPARK_CHARS = ['✦', '•', '✧', '★', '◇', '✦', '•', '✧']
 const LANE_COUNT = 5
 const DISPATCH_THROTTLE_MS = 120
 const PUFF_COUNT = 4
@@ -35,6 +41,7 @@ function App() {
   const [trains, setTrains] = useState<Train[]>([])
   const [puffs, setPuffs] = useState<Puff[]>([])
   const [count, setCount] = useState(0)
+  const [milestone, setMilestone] = useState<Milestone | null>(null)
   const [muted, setMuted] = useState<boolean>(() => {
     if (typeof localStorage === 'undefined') return false
     return localStorage.getItem('wtc:muted') === '1'
@@ -42,6 +49,7 @@ function App() {
   const [hasDispatched, setHasDispatched] = useState(false)
 
   const nextIdRef = useRef(1)
+  const countRef = useRef(0)
   const lastDispatchRef = useRef(0)
   const lastLaneRef = useRef(-1)
   const lastDirRef = useRef<Direction>('rtl')
@@ -107,7 +115,6 @@ function App() {
     }
 
     setTrains((prev) => [...prev, train])
-    setCount((c) => c + 1)
     setHasDispatched(true)
     playChoo()
 
@@ -124,6 +131,13 @@ function App() {
           { id: nextIdRef.current++, x, y, char: pick(PUFF_CHARS) },
         ])
       }, t)
+    }
+
+    const nextCount = countRef.current + 1
+    countRef.current = nextCount
+    setCount(nextCount)
+    if (nextCount % 10 === 0) {
+      setMilestone({ id: nextIdRef.current++, count: nextCount })
     }
   }, [playChoo])
 
@@ -171,6 +185,30 @@ function App() {
           {p.char}
         </span>
       ))}
+
+      {milestone && (
+        <div
+          key={milestone.id}
+          className="milestone"
+          aria-live="polite"
+          onAnimationEnd={(event) => {
+            if (event.currentTarget === event.target) setMilestone(null)
+          }}
+        >
+          <div className="milestone-badge">
+            <span className="milestone-track" aria-hidden="true">🚂 🚃 🚃</span>
+            <strong>{milestone.count}</strong>
+            <span>{milestone.count} trains dispatched</span>
+          </div>
+          <div className="milestone-sparks" aria-hidden="true">
+            {SPARK_CHARS.map((spark, index) => (
+              <span key={`${spark}-${index}`} className={`spark spark-${index + 1}`}>
+                {spark}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <button
         className="mute-toggle"
