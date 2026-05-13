@@ -1,12 +1,39 @@
 main {
+  --surface: #fff;
+  --text-muted: #999;
+  --steam: #c4c4c4;
+  --control-border: #eee;
+  --control-border-hover: #ccc;
+  --control-text: #888;
+  --focus-ring: #888;
+
   position: relative;
   display: block;
   min-height: 100svh;
   width: 100vw;
   overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--surface) 68%),
+    var(--surface);
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: background 400ms ease, color 400ms ease;
+}
+
+main.night-mode {
+  --surface: #080d1f;
+  --text-muted: #c4cbe0;
+  --steam: #d9e6ff;
+  --control-border: rgba(201, 216, 255, 0.34);
+  --control-border-hover: rgba(235, 241, 255, 0.68);
+  --control-text: #eef3ff;
+  --focus-ring: #dbe7ff;
+
+  background:
+    radial-gradient(circle at 78% 18%, rgba(255, 231, 166, 0.16), transparent 17%),
+    linear-gradient(180deg, #080d1f 0%, #101a34 56%, #172238 100%);
+  color: #f2f6ff;
 }
 
 .hero {
@@ -19,6 +46,64 @@ main {
   justify-content: center;
   transition: opacity 600ms ease;
   pointer-events: none;
+}
+
+.night-sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+  z-index: 0;
+}
+
+.night-mode .night-sky {
+  opacity: 1;
+}
+
+.moon {
+  position: absolute;
+  top: clamp(28px, 8vh, 72px);
+  right: clamp(34px, 12vw, 148px);
+  width: 54px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe8a6;
+  box-shadow: 0 0 24px rgba(255, 232, 166, 0.42);
+}
+
+.moon::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 17px;
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: inherit;
+  background: #080d1f;
+}
+
+.star {
+  position: absolute;
+  width: 4px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff7d6;
+  box-shadow: 0 0 10px rgba(255, 247, 214, 0.8);
+  animation: twinkle 2200ms ease-in-out infinite;
+}
+
+.star.xs {
+  width: 3px;
+}
+
+.star.md {
+  width: 5px;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.38; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.18); }
 }
 
 .hero.dispatched {
@@ -46,7 +131,7 @@ main {
 .tagline {
   font-size: 13px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: #999;
+  color: var(--text-muted);
   letter-spacing: 0.04em;
 }
 
@@ -85,7 +170,7 @@ main {
 .steam {
   position: fixed;
   font-size: 22px;
-  color: #c4c4c4;
+  color: var(--steam);
   pointer-events: none;
   will-change: transform, opacity;
   animation: puff 1400ms ease-out forwards;
@@ -97,12 +182,12 @@ main {
   100% { opacity: 0;   transform: translate(0, -40px) scale(1.4); }
 }
 
-.mute-toggle {
+.mute-toggle,
+.theme-toggle {
   position: fixed;
   top: 16px;
-  right: 16px;
   background: transparent;
-  border: 1px solid #eee;
+  border: 1px solid var(--control-border);
   border-radius: 999px;
   width: 36px;
   height: 36px;
@@ -111,18 +196,29 @@ main {
   justify-content: center;
   font-size: 16px;
   cursor: pointer;
-  color: #888;
+  color: var(--control-text);
   z-index: 10;
-  transition: border-color 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
 }
 
-.mute-toggle:hover {
-  border-color: #ccc;
+.mute-toggle {
+  right: 16px;
+}
+
+.theme-toggle {
+  right: 60px;
+}
+
+.mute-toggle:hover,
+.theme-toggle:hover {
+  border-color: var(--control-border-hover);
+  background-color: rgba(255, 255, 255, 0.08);
   transform: scale(1.05);
 }
 
-.mute-toggle:focus-visible {
-  outline: 2px solid #888;
+.mute-toggle:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -132,7 +228,7 @@ main {
   left: 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #aaa;
+  color: var(--text-muted);
   letter-spacing: 0.02em;
   pointer-events: none;
   z-index: 10;
@@ -140,6 +236,7 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .train-emoji:hover { animation: none; }
+  .star { animation: none; }
   .steam { display: none; }
 
   .train.ltr,

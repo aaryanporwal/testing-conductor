@@ -26,6 +26,16 @@ const DISPATCH_THROTTLE_MS = 120
 const PUFF_COUNT = 4
 const MIN_DURATION_MS = 4500
 const MAX_DURATION_MS = 7500
+const STARS = [
+  { x: 8, y: 18, size: 'sm', delay: '0ms' },
+  { x: 18, y: 32, size: 'xs', delay: '900ms' },
+  { x: 26, y: 12, size: 'md', delay: '1400ms' },
+  { x: 41, y: 24, size: 'xs', delay: '400ms' },
+  { x: 57, y: 15, size: 'sm', delay: '1100ms' },
+  { x: 70, y: 30, size: 'xs', delay: '700ms' },
+  { x: 84, y: 20, size: 'md', delay: '1700ms' },
+  { x: 92, y: 38, size: 'sm', delay: '200ms' },
+] as const
 
 function pick<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
@@ -38,6 +48,10 @@ function App() {
   const [muted, setMuted] = useState<boolean>(() => {
     if (typeof localStorage === 'undefined') return false
     return localStorage.getItem('wtc:muted') === '1'
+  })
+  const [nightMode, setNightMode] = useState<boolean>(() => {
+    if (typeof localStorage === 'undefined') return false
+    return localStorage.getItem('wtc:night-mode') === '1'
   })
   const [hasDispatched, setHasDispatched] = useState(false)
 
@@ -52,6 +66,10 @@ function App() {
     mutedRef.current = muted
     localStorage.setItem('wtc:muted', muted ? '1' : '0')
   }, [muted])
+
+  useEffect(() => {
+    localStorage.setItem('wtc:night-mode', nightMode ? '1' : '0')
+  }, [nightMode])
 
   useEffect(() => {
     if (chooRef.current) return
@@ -134,6 +152,8 @@ function App() {
         dispatch()
       } else if (e.key === 'm' || e.key === 'M') {
         setMuted((m) => !m)
+      } else if (e.key === 'n' || e.key === 'N') {
+        setNightMode((mode) => !mode)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -141,7 +161,22 @@ function App() {
   }, [dispatch])
 
   return (
-    <main onClick={dispatch}>
+    <main className={nightMode ? 'night-mode' : 'day-mode'} onClick={dispatch}>
+      <div className="night-sky" aria-hidden="true">
+        <span className="moon" />
+        {STARS.map((star) => (
+          <span
+            key={`${star.x}-${star.y}`}
+            className={`star ${star.size}`}
+            style={{
+              left: `${star.x}%`,
+              top: `${star.y}%`,
+              animationDelay: star.delay,
+            }}
+          />
+        ))}
+      </div>
+
       <div className={`hero${hasDispatched ? ' dispatched' : ''}`} aria-hidden={hasDispatched}>
         <span className="train-emoji" role="img" aria-label="train">🚂</span>
         <span className="tagline">click anywhere to dispatch a train</span>
@@ -182,6 +217,18 @@ function App() {
         aria-pressed={muted}
       >
         {muted ? '🔇' : '🔊'}
+      </button>
+
+      <button
+        className="theme-toggle"
+        onClick={(e) => {
+          e.stopPropagation()
+          setNightMode((mode) => !mode)
+        }}
+        aria-label={nightMode ? 'Switch to day mode' : 'Switch to night mode'}
+        aria-pressed={nightMode}
+      >
+        {nightMode ? '☀️' : '🌙'}
       </button>
 
       <div className="counter" aria-live="polite">
