@@ -97,6 +97,105 @@ main {
   100% { opacity: 0;   transform: translate(0, -40px) scale(1.4); }
 }
 
+.milestone {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 20;
+  animation: milestone-linger 2600ms ease-out forwards;
+}
+
+.milestone-badge {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: min(320px, calc(100vw - 48px));
+  padding: 22px 28px 24px;
+  overflow: hidden;
+  border: 1px solid #111;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 18px 45px rgb(0 0 0 / 14%);
+  color: #111;
+  text-align: center;
+  animation: milestone-pop 700ms cubic-bezier(0.2, 1.4, 0.35, 1) both;
+}
+
+.milestone-badge strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(56px, 18vw, 104px);
+  line-height: 0.92;
+  font-weight: 800;
+}
+
+.milestone-badge span:last-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: #666;
+  letter-spacing: 0.04em;
+}
+
+.milestone-track {
+  font-size: 30px;
+  line-height: 1;
+  white-space: nowrap;
+  animation: milestone-train 900ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+.milestone-sparks {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1px;
+  height: 1px;
+}
+
+.spark {
+  position: absolute;
+  color: #111;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0;
+  animation: spark-fly 1200ms ease-out both;
+}
+
+.spark-1 { --spark-x: -150px; --spark-y: -112px; animation-delay: 80ms; }
+.spark-2 { --spark-x: -70px; --spark-y: -168px; animation-delay: 160ms; }
+.spark-3 { --spark-x: 46px; --spark-y: -158px; animation-delay: 120ms; }
+.spark-4 { --spark-x: 148px; --spark-y: -92px; animation-delay: 220ms; }
+.spark-5 { --spark-x: 144px; --spark-y: 78px; animation-delay: 140ms; }
+.spark-6 { --spark-x: 54px; --spark-y: 136px; animation-delay: 260ms; }
+.spark-7 { --spark-x: -96px; --spark-y: 122px; animation-delay: 180ms; }
+.spark-8 { --spark-x: -164px; --spark-y: 24px; animation-delay: 240ms; }
+
+@keyframes milestone-linger {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes milestone-pop {
+  0% { transform: translateY(18px) scale(0.72) rotate(-2deg); opacity: 0; }
+  60% { transform: translateY(0) scale(1.04) rotate(1deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes milestone-train {
+  0% { transform: translateX(-150%); }
+  62% { transform: translateX(10%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes spark-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  22% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--spark-x) - 50%), calc(var(--spark-y) - 50%)) scale(1.15) rotate(22deg);
+  }
+}
+
 .mute-toggle {
   position: fixed;
   top: 16px;
@@ -141,6 +240,15 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .train-emoji:hover { animation: none; }
   .steam { display: none; }
+  .milestone-badge,
+  .milestone-track,
+  .spark {
+    animation: none;
+  }
+
+  .milestone-sparks {
+    display: none;
+  }
 
   .train.ltr,
   .train.rtl {
